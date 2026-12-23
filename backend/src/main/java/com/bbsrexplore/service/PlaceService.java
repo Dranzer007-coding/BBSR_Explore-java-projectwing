@@ -12,6 +12,11 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.LinkedHashMap;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import org.springframework.data.domain.PageImpl;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -90,6 +95,85 @@ public class PlaceService {
         return new PageResponse<>(content, result.getNumber(), result.getSize(),
                 result.getTotalElements(), result.getTotalPages(),
                 result.isFirst(), result.isLast());
+    }
+
+
+    public PageResponse<PlaceSummaryDto> searchPlaces(int page, int size, String sort,
+            String order, String keyword, Integer categoryId, BigDecimal minBudget,
+            BigDecimal maxBudget, BigDecimal minRating, BigDecimal latitude,
+            BigDecimal longitude, BigDecimal maxDistanceKm, List<String> moods,
+            List<String> amenities, Boolean openNow) {
+        if (page < 0) throw new BadRequestException("page must be 0 or greater");
+        if (size < 1 || size > MAX_PAGE_SIZE)
+            throw new BadRequestException("size must be between 1 and " + MAX_PAGE_SIZE);
+        if (minBudget != null && maxBudget != null && minBudget.compareTo(maxBudget) > 0)
+            throw new BadRequestException("minBudget must not exceed maxBudget");
+        if ((minBudget != null && minBudget.signum() < 0) || (maxBudget != null && maxBudget.signum() < 0))
+            throw new BadRequestException("budget values must be 0 or greater");
+        if (minRating != null && (minRating.signum() < 0 || minRating.compareTo(new BigDecimal("5")) > 0))
+            throw new BadRequestException("minRating must be between 0 and 5");
+        if (latitude != null && (latitude.compareTo(new BigDecimal("-90")) < 0 || latitude.compareTo(new BigDecimal("90")) > 0))
+            throw new BadRequestException("latitude must be between -90 and 90");
+        if (longitude != null && (longitude.compareTo(new BigDecimal("-180")) < 0 || longitude.compareTo(new BigDecimal("180")) > 0))
+            throw new BadRequestException("longitude must be between -180 and 180");
+        if (maxDistanceKm != null && (maxDistanceKm.signum() <= 0 || latitude == null || longitude == null))
+            throw new BadRequestException("maxDistanceKm must be positive and requires latitude and longitude");
+        SortKey sortKey = parseSortKey(sort);
+        Sort.Direction direction = parseDirection(order, sortKey);
+        Pageable pageable = PageRequest.of(page, size,
+                Sort.by(direction, sortKey.property).and(Sort.by(Sort.Direction.ASC, "placeId")));
+        var specification = PlaceSearchSpecifications.filters(keyword, categoryId, minBudget,
+                maxBudget, minRating, latitude, longitude, maxDistanceKm, moods, amenities);
+        Page<Place> result;
+        if (Boolean.TRUE.equals(openNow) || maxDistanceKm != null) {
+            List<Place> matches = new ArrayList<>(placeRepository.findAll(specification, pageable.getSort()));
+            if (maxDistanceKm != null) matches.removeIf(p -> !withinDistance(p, latitude, longitude, maxDistanceKm));
+            if (Boolean.TRUE.equals(openNow)) matches.removeIf(p -> !isOpenNow(p));
+            int from = Math.min(page * size, matches.size());
+            int to = Math.min(from + size, matches.size());
+            result = new PageImpl<>(matches.subList(from, to), pageable, matches.size());
+        } else {
+            result = placeRepository.findAll(specification, pageable);
+        }
+        return new PageResponse<>(summarize(result.getContent()), result.getNumber(),
+                result.getSize(), result.getTotalElements(), result.getTotalPages(),
+                result.isFirst(), result.isLast());
+    }
+
+    private boolean withinDistance(Place place, BigDecimal latitude,
+            BigDecimal longitude, BigDecimal maxDistanceKm) {
+        if (place.getLatitude() == null || place.getLongitude() == null) return false;
+        double lat1 = Math.toRadians(latitude.doubleValue());
+        double lat2 = Math.toRadians(place.getLatitude().doubleValue());
+        double dLat = lat2 - lat1;
+        double dLon = Math.toRadians(place.getLongitude().doubleValue() - longitude.doubleValue());
+        double a = Math.sin(dLat / 2) * Math.sin(dLat / 2)
+                + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        return 6371.0 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)) <= maxDistanceKm.doubleValue();
+    }
+
+    private boolean isOpenNow(Place place) {
+        if (place.getOpeningHours() == null || place.getOpeningHours().isBlank()) return false;
+        try {
+            JsonNode root = objectMapper.readTree(place.getOpeningHours());
+            if (root.isTextual()) root = objectMapper.readTree(root.asText());
+            String day = java.time.LocalDate.now(ZoneId.of("Asia/Kolkata"))
+                    .getDayOfWeek().name().toLowerCase(Locale.ROOT);
+            JsonNode hours = root.path(day);
+            if (!hours.isTextual()) return false;
+            String range = hours.asText().trim();
+            if (range.equalsIgnoreCase("closed") || range.equalsIgnoreCase("closed all day")) return false;
+            String[] times = range.split("-");
+            if (times.length != 2) return false;
+            LocalTime now = LocalTime.now(ZoneId.of("Asia/Kolkata"));
+            LocalTime opens = LocalTime.parse(times[0].trim());
+            LocalTime closes = LocalTime.parse(times[1].trim());
+            return closes.isAfter(opens)
+                    ? !now.isBefore(opens) && now.isBefore(closes)
+                    : !now.isBefore(opens) || now.isBefore(closes);
+        } catch (JsonProcessingException | java.time.DateTimeException ex) {
+            return false;
+        }
     }
 
     /** Maps places to list items, loading all primary images with a single query. */

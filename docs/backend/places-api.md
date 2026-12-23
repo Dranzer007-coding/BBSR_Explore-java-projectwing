@@ -15,7 +15,14 @@ Paginated list of **active** places (`is_active = TRUE`).
 | `size`       | `10`    | 1 to 50                                                               |
 | `sort`       | `name`  | `name`, `rating`, `price` (minimum price), `newest`                   |
 | `order`      | varies  | `asc` or `desc`. Defaults: name asc, rating desc, price asc, newest desc |
-| `categoryId` | none    | Optional category filter                                              |
+| `categoryId` | none    | Optional category filter |
+| `keyword` | none | Case-insensitive match against name, description and address |
+| `minBudget`, `maxBudget` | none | Inclusive price overlap filter; a missing stored bound is treated as unknown |
+| `minRating` | none | Minimum average rating, from 0 to 5 |
+| `latitude`, `longitude`, `maxDistanceKm` | none | All three are required together for an exact great-circle distance filter |
+| `mood` | none | Repeatable/comma-separated mood tags; all requested tags must match |
+| `amenity` | none | Repeatable/comma-separated amenity tags; all requested tags must match |
+| `openNow` | `false` | Match venues whose current Bhubaneswar local time falls within today’s stored `HH:mm-HH:mm` range |
 
 `data` is a `PageResponse<PlaceSummaryDto>`:
 
@@ -37,6 +44,9 @@ Paginated list of **active** places (`is_active = TRUE`).
   "timestamp": "2026-12-14T11:30:00"
 }
 ```
+
+Mood tags and amenity tags are stored in `place_mood_tags` and `place_amenities`; populate these
+collections when curating venues. Unavailable opening hours do not match `openNow=true`.
 
 ## GET /api/v1/places/{id}
 

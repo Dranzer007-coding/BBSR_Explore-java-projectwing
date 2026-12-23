@@ -2,6 +2,8 @@ package com.bbsrexplore.entity;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.Set;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 @Entity
@@ -43,6 +45,14 @@ public class Place {
     private String websiteUrl;
     @Column(name = "average_rating", precision = 3, scale = 2)
     private BigDecimal averageRating = new BigDecimal("0.00");
+    @ElementCollection
+    @CollectionTable(name = "place_amenities", joinColumns = @JoinColumn(name = "place_id"))
+    @Column(name = "amenity_name", nullable = false, length = 80)
+    private Set<String> amenities = new HashSet<>();
+    @ElementCollection
+    @CollectionTable(name = "place_mood_tags", joinColumns = @JoinColumn(name = "place_id"))
+    @Column(name = "mood_tag", nullable = false, length = 80)
+    private Set<String> moodTags = new HashSet<>();
     @Column(name = "is_active")
     private Boolean active = true;
     @Column(name = "is_hidden_gem", nullable = false)
@@ -153,6 +163,10 @@ public class Place {
     public void setAverageRating(BigDecimal averageRating) {
         this.averageRating = averageRating;
     }
+    public Set<String> getAmenities() { return amenities; }
+    public void setAmenities(Set<String> amenities) { this.amenities = amenities == null ? new HashSet<>() : new HashSet<>(amenities); }
+    public Set<String> getMoodTags() { return moodTags; }
+    public void setMoodTags(Set<String> moodTags) { this.moodTags = moodTags == null ? new HashSet<>() : new HashSet<>(moodTags); }
     public Boolean getActive() {
         return active;
     }

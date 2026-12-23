@@ -203,6 +203,79 @@ class PlaceApiIntegrationTest {
                 .andExpect(jsonPath("$.data.rating.reviewCount").value(0));
     }
 
+
+    @Test
+    void getPlaces_combinesKeywordBudgetRatingMoodAndAmenityFilters() throws Exception {
+        Category c = category("Food");
+        Place match = place(c, "Quiet Garden Cafe", "4.60", true);
+        match.setMinPrice(new BigDecimal("100"));
+        match.setMaxPrice(new BigDecimal("300"));
+        match.setMoodTags(java.util.Set.of("quiet"));
+        match.setAmenities(java.util.Set.of("wifi", "seating"));
+        placeRepository.saveAndFlush(match);
+        Place excluded = place(c, "Quiet Expensive Cafe", "4.90", true);
+        excluded.setMinPrice(new BigDecimal("700"));
+        placeRepository.saveAndFlush(excluded);
+
+        mvc.perform(get("/api/v1/places").param("keyword", "garden")
+                        .param("minBudget", "50").param("maxBudget", "350")
+                        .param("minRating", "4.5").param("mood", "quiet")
+                        .param("amenity", "wifi"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.content.length()").value(1))
+                .andExpect(jsonPath("$.data.content[0].name").value("Quiet Garden Cafe"))
+                .andExpect(jsonPath("$.data.totalElements").value(1));
+    }
+
+    @Test
+    void getPlaces_returnsEmptyPageForNonMatchingFilters() throws Exception {
+        mvc.perform(get("/api/v1/places").param("keyword", "no such place"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.content.length()").value(0))
+                .andExpect(jsonPath("$.data.totalElements").value(0))
+                .andExpect(jsonPath("$.data.totalPages").value(0));
+    }
+
+    @Test
+    void getPlaces_filtersByExactMaximumDistanceBeforePagination() throws Exception {
+        Category c = category("Parks");
+        Place near = place(c, "Nearby Park", "4.20", true);
+        near.setLatitude(new BigDecimal("20.2961"));
+        near.setLongitude(new BigDecimal("85.8245"));
+        placeRepository.saveAndFlush(near);
+        Place far = place(c, "Far Park", "4.80", true);
+        far.setLatitude(new BigDecimal("21.2961"));
+        far.setLongitude(new BigDecimal("85.8245"));
+        placeRepository.saveAndFlush(far);
+
+        mvc.perform(get("/api/v1/places").param("latitude", "20.2961")
+                        .param("longitude", "85.8245").param("maxDistanceKm", "2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.content.length()").value(1))
+                .andExpect(jsonPath("$.data.content[0].name").value("Nearby Park"))
+                .andExpect(jsonPath("$.data.totalElements").value(1));
+    }
+
+    @Test
+    void getPlaces_openNowMatchesTodaysHoursAndExcludesClosedPlaces() throws Exception {
+        Category c = category("Cafes");
+        java.time.ZoneId zone = java.time.ZoneId.of("Asia/Kolkata");
+        java.time.LocalTime now = java.time.LocalTime.now(zone);
+        String range = now.minusHours(1).format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
+                + "-" + now.plusHours(1).format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"));
+        String day = java.time.LocalDate.now(zone).getDayOfWeek().name().toLowerCase(java.util.Locale.ROOT);
+        Place open = place(c, "Open Cafe", "4.20", true);
+        open.setOpeningHours("{\"" + day + "\":\"" + range + "\"}");
+        placeRepository.saveAndFlush(open);
+        Place closed = place(c, "Closed Cafe", "4.80", true);
+        closed.setOpeningHours("{\"" + day + "\":\"closed\"}");
+        placeRepository.saveAndFlush(closed);
+
+        mvc.perform(get("/api/v1/places").param("openNow", "true"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.content.length()").value(1))
+                .andExpect(jsonPath("$.data.content[0].name").value("Open Cafe"));
+    }
     // ---- 404 / 400 handling -------------------------------------------
 
     @Test
@@ -252,3 +325,5 @@ class PlaceApiIntegrationTest {
                 .andExpect(jsonPath("$.data[1].placeCount").value(2));
     }
 }
+
+
