@@ -80,6 +80,7 @@ Stores information about places in Bhubaneswar.
 | `website_url` | `VARCHAR(500)` | Optional |
 | `average_rating` | `DECIMAL(3,2)` | Default `0.00`, `CHECK` `0` to `5` |
 | `is_active` | `BOOLEAN` | Default `TRUE` |
+| `is_hidden_gem` | `BOOLEAN` | `NOT NULL`, Default `FALSE`. Curated flag for Hidden Gems (added in `V3__place_hidden_gem_flag.sql`) |
 | `created_at` | `TIMESTAMP` | Default `CURRENT_TIMESTAMP` |
 | `updated_at` | `TIMESTAMP` | Auto-updated `ON UPDATE CURRENT_TIMESTAMP` |
 

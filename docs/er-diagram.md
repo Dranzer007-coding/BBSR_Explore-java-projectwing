@@ -70,6 +70,7 @@ erDiagram
         BOOLEAN has_restroom
         DECIMAL average_rating
         BOOLEAN is_active
+        BOOLEAN is_hidden_gem
     }
 
     PLACE_IMAGES {

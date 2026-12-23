@@ -85,7 +85,16 @@ public class PlaceService {
                 ? placeRepository.findByActiveTrue(pageable)
                 : placeRepository.findByActiveTrueAndCategory_CategoryId(categoryId, pageable);
 
-        List<Long> placeIds = result.getContent().stream().map(Place::getPlaceId).toList();
+        List<PlaceSummaryDto> content = summarize(result.getContent());
+
+        return new PageResponse<>(content, result.getNumber(), result.getSize(),
+                result.getTotalElements(), result.getTotalPages(),
+                result.isFirst(), result.isLast());
+    }
+
+    /** Maps places to list items, loading all primary images with a single query. */
+    public List<PlaceSummaryDto> summarize(List<Place> places) {
+        List<Long> placeIds = places.stream().map(Place::getPlaceId).toList();
         Map<Long, String> primaryImages = placeIds.isEmpty() ? Map.of()
                 : placeImageRepository.findByPlace_PlaceIdInAndPrimaryTrue(placeIds).stream()
                         .collect(Collectors.toMap(
@@ -93,13 +102,9 @@ public class PlaceService {
                                 PlaceImage::getImageUrl,
                                 (first, second) -> first));
 
-        List<PlaceSummaryDto> content = result.getContent().stream()
+        return places.stream()
                 .map(p -> toSummary(p, primaryImages.get(p.getPlaceId())))
                 .toList();
-
-        return new PageResponse<>(content, result.getNumber(), result.getSize(),
-                result.getTotalElements(), result.getTotalPages(),
-                result.isFirst(), result.isLast());
     }
 
     public PlaceDetailDto getPlaceById(Long id) {

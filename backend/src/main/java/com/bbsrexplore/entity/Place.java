@@ -45,6 +45,8 @@ public class Place {
     private BigDecimal averageRating = new BigDecimal("0.00");
     @Column(name = "is_active")
     private Boolean active = true;
+    @Column(name = "is_hidden_gem", nullable = false)
+    private Boolean hiddenGem = false;
     @Column(name = "created_at",
             insertable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -156,6 +158,12 @@ public class Place {
     }
     public void setActive(Boolean active) {
         this.active = active;
+    }
+    public Boolean getHiddenGem() {
+        return hiddenGem;
+    }
+    public void setHiddenGem(Boolean hiddenGem) {
+        this.hiddenGem = hiddenGem;
     }
     public LocalDateTime getCreatedAt() {
         return createdAt;
