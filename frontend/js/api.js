@@ -135,5 +135,22 @@ const ApiClient = {
     await this._simulateDelay(180);
     const idSet = new Set(ids.map(Number));
     return MOCK_PLACES.filter((p) => idSet.has(p.id));
+  },
+
+  /** POST /api/v1/chat. The live endpoint requires a valid JWT. */
+  async chat(message) {
+    if (!this.USE_MOCK_API) {
+      const token = localStorage.getItem("bbsr_token");
+      return this._fetchJson("/chat", {
+        method: "POST",
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        body: JSON.stringify({ message })
+      });
+    }
+    await this._simulateDelay(500);
+    const text = message.toLowerCase();
+    const candidates = MOCK_PLACES.filter((p) => p.moodTags.some((tag) => text.includes(tag)));
+    const picks = (candidates.length ? candidates : MOCK_PLACES.slice(0, 3)).slice(0, 3);
+    return { reply: `Here are a few places from the sample Bhubaneswar listings that may fit. Check current hours and prices before you go.`, fallback: true, fallbackReason: "Using local sample venue data", places: picks };
   }
 };

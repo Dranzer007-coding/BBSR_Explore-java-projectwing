@@ -45,6 +45,7 @@
             <li class="nav-item">
               <button type="button" class="nav-link btn btn-link" id="navHiddenGemsBtn">Hidden Gems</button>
             </li>
+            <li class="nav-item"><a class="nav-link" href="#smartExploreSection">Smart Explore</a></li>
           </ul>
           <div class="d-flex align-items-center gap-2">
             <span class="badge text-bg-light border" id="savedCountBadge">Saved: 0</span>
@@ -85,6 +86,54 @@
             </div>
           </form>
         </div>
+      </div>
+    </section>
+
+    <section id="smartExploreSection" class="smart-section mb-5" aria-labelledby="smartHeading">
+      <div class="mb-3">
+        <span class="badge text-bg-success mb-2">Your outing, your way</span>
+        <h2 class="h3 fw-bold mb-1" id="smartHeading">Smart exploration</h2>
+        <p class="text-muted mb-0">Get ideas, ask a local-style question, or shape a day around your group.</p>
+      </div>
+      <ul class="nav nav-pills smart-tabs mb-3" id="smartTabs" role="tablist">
+        <li class="nav-item" role="presentation"><button class="nav-link active" id="recommend-tab" data-bs-toggle="pill" data-bs-target="#recommendPanel" type="button" role="tab" aria-controls="recommendPanel" aria-selected="true">For you</button></li>
+        <li class="nav-item" role="presentation"><button class="nav-link" id="chat-tab" data-bs-toggle="pill" data-bs-target="#chatPanel" type="button" role="tab" aria-controls="chatPanel" aria-selected="false">Ask BBSR</button></li>
+        <li class="nav-item" role="presentation"><button class="nav-link" id="plan-tab" data-bs-toggle="pill" data-bs-target="#planPanel" type="button" role="tab" aria-controls="planPanel" aria-selected="false">Plan an outing</button></li>
+      </ul>
+      <div class="tab-content">
+        <section class="tab-pane fade show active" id="recommendPanel" role="tabpanel" aria-labelledby="recommend-tab" tabindex="0">
+          <div class="smart-panel p-3 p-md-4">
+            <div class="row g-3 align-items-end">
+              <div class="col-sm-6 col-lg-3"><label for="recommendMood" class="form-label">What are you in the mood for?</label><select id="recommendMood" class="form-select"><option value="">Any mood</option><option value="peaceful">Peaceful</option><option value="scenic">Scenic</option><option value="heritage">Heritage</option><option value="study-friendly">Study-friendly</option><option value="lively">Lively</option></select></div>
+              <div class="col-sm-6 col-lg-3"><label for="recommendBudget" class="form-label">Budget per person</label><select id="recommendBudget" class="form-select"><option value="">Any budget</option><option value="100">Up to ₹100</option><option value="300">Up to ₹300</option><option value="600">Up to ₹600</option></select></div>
+              <div class="col-lg-4"><label for="recommendArea" class="form-label">Starting area (optional)</label><input id="recommendArea" class="form-control" placeholder="e.g., Patia"></div>
+              <div class="col-lg-2 d-grid"><button id="recommendBtn" type="button" class="btn btn-bbsr">Find places</button></div>
+            </div>
+            <div id="recommendResults" class="row g-3 mt-1" aria-live="polite"><div class="col-12"><p class="text-muted mb-0">Choose a mood or budget to get a shortlist.</p></div></div>
+          </div>
+        </section>
+        <section class="tab-pane fade" id="chatPanel" role="tabpanel" aria-labelledby="chat-tab" tabindex="0">
+          <div class="smart-panel p-3 p-md-4">
+            <p class="text-muted">Ask about Bhubaneswar. Replies are shown as plain text; venue details appear only when verified place data is available.</p>
+            <div id="chatMessages" class="chat-messages mb-3" aria-live="polite" aria-label="Conversation">
+              <div class="chat-bubble assistant"><strong>BBSR guide</strong><p class="mb-0">Hi! Tell me your budget, mood, or how much time you have, and I’ll help you explore.</p></div>
+            </div>
+            <form id="chatForm" class="d-flex gap-2"><label for="chatInput" class="visually-hidden">Your question</label><input id="chatInput" class="form-control" maxlength="1000" placeholder="e.g., Suggest a peaceful afternoon under ₹500" required><button id="chatSendBtn" class="btn btn-bbsr" type="submit">Send</button></form>
+            <div id="chatStatus" class="small mt-2" role="status"></div>
+          </div>
+        </section>
+        <section class="tab-pane fade" id="planPanel" role="tabpanel" aria-labelledby="plan-tab" tabindex="0">
+          <div class="smart-panel p-3 p-md-4">
+            <form id="planForm" class="row g-3 align-items-end">
+              <div class="col-sm-6 col-lg-3"><label for="planOrigin" class="form-label">Starting area</label><input id="planOrigin" class="form-control" placeholder="e.g., Patia" required></div>
+              <div class="col-6 col-lg-2"><label for="planPeople" class="form-label">Group size</label><input id="planPeople" type="number" min="1" max="50" value="2" class="form-control" required></div>
+              <div class="col-6 col-lg-2"><label for="planHours" class="form-label">Available hours</label><select id="planHours" class="form-select"><option value="3">3 hours</option><option value="5" selected>5 hours</option><option value="8">8 hours</option></select></div>
+              <div class="col-6 col-lg-2"><label for="planBudget" class="form-label">Budget / person</label><input id="planBudget" type="number" min="0" value="500" class="form-control"></div>
+              <div class="col-6 col-lg-3 d-grid"><button class="btn btn-bbsr" type="submit">Build my day</button></div>
+            </form>
+            <div id="planResults" class="mt-4" aria-live="polite"><p class="text-muted mb-0">Your suggested stops and time estimates will appear here.</p></div>
+          </div>
+        </section>
       </div>
     </section>
 
@@ -206,6 +255,7 @@
   <script src="js/mock-data.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/api.js"></script>
+  <script src="js/smart-explore.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>
