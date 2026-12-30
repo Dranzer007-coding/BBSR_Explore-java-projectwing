@@ -14,6 +14,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.LinkedHashMap;
 import java.time.LocalTime;
 import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import org.springframework.data.domain.PageImpl;
 import java.math.BigDecimal;
@@ -156,24 +157,41 @@ public class PlaceService {
         if (place.getOpeningHours() == null || place.getOpeningHours().isBlank()) return false;
         try {
             JsonNode root = objectMapper.readTree(place.getOpeningHours());
-            if (root.isTextual()) root = objectMapper.readTree(root.asText());
-            String day = java.time.LocalDate.now(ZoneId.of("Asia/Kolkata"))
-                    .getDayOfWeek().name().toLowerCase(Locale.ROOT);
-            JsonNode hours = root.path(day);
-            if (!hours.isTextual()) return false;
-            String range = hours.asText().trim();
-            if (range.equalsIgnoreCase("closed") || range.equalsIgnoreCase("closed all day")) return false;
-            String[] times = range.split("-");
-            if (times.length != 2) return false;
-            LocalTime now = LocalTime.now(ZoneId.of("Asia/Kolkata"));
-            LocalTime opens = LocalTime.parse(times[0].trim());
-            LocalTime closes = LocalTime.parse(times[1].trim());
-            return closes.isAfter(opens)
-                    ? !now.isBefore(opens) && now.isBefore(closes)
-                    : !now.isBefore(opens) || now.isBefore(closes);
-        } catch (JsonProcessingException | java.time.DateTimeException ex) {
+            if (root != null && root.isTextual()) root = objectMapper.readTree(root.asText());
+            return isOpenAt(root, ZonedDateTime.now(ZoneId.of("Asia/Kolkata")));
+        } catch (JsonProcessingException ex) {
             return false;
         }
+    }
+
+    static boolean isOpenAt(JsonNode hours, ZonedDateTime time) {
+        if (hours == null || !hours.isObject()) return false;
+        LocalTime now = time.toLocalTime();
+        String today = time.getDayOfWeek().name().toLowerCase(Locale.ROOT);
+        String yesterday = time.minusDays(1).getDayOfWeek().name().toLowerCase(Locale.ROOT);
+        return matchesHours(hours.path(today), now, false)
+                || matchesHours(hours.path(yesterday), now, true);
+    }
+
+    private static boolean matchesHours(JsonNode hours, LocalTime now, boolean previousDay) {
+        if (!hours.isTextual()) return false;
+        for (String slot : hours.asText().split(",")) {
+            String[] times = slot.trim().split("-", -1);
+            if (times.length != 2) continue;
+            try {
+                LocalTime opens = LocalTime.parse(times[0].trim());
+                LocalTime closes = LocalTime.parse(times[1].trim());
+                if (previousDay) {
+                    if (closes.isBefore(opens) && now.isBefore(closes)) return true;
+                } else if (closes.isBefore(opens) ? !now.isBefore(opens)
+                        : !now.isBefore(opens) && now.isBefore(closes)) {
+                    return true;
+                }
+            } catch (java.time.DateTimeException ex) {
+                // Ignore an invalid slot while checking the remaining hours.
+            }
+        }
+        return false;
     }
 
     /** Maps places to list items, loading all primary images with a single query. */

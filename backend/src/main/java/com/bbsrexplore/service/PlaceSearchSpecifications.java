@@ -3,8 +3,6 @@ package com.bbsrexplore.service;
 import com.bbsrexplore.entity.Place;
 import jakarta.persistence.criteria.JoinType;
 import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.time.ZoneId;
 import java.util.List;
 import java.util.Locale;
 import org.springframework.data.jpa.domain.Specification;
@@ -35,12 +33,14 @@ public final class PlaceSearchSpecifications {
                 predicates.add(cb.between(root.get("longitude"), longitude.subtract(BigDecimal.valueOf(lonDelta)), longitude.add(BigDecimal.valueOf(lonDelta))));
             }
             if (moods != null) for (String mood : moods) {
+                if (mood == null || mood.isBlank()) continue;
                 var sub = query.subquery(Long.class); var tag = sub.from(Place.class);
                 sub.select(tag.get("placeId")).where(cb.equal(tag.get("placeId"), root.get("placeId")),
                         cb.equal(cb.lower(tag.join("moodTags", JoinType.INNER)), mood.trim().toLowerCase(Locale.ROOT)));
                 predicates.add(cb.exists(sub));
             }
             if (amenities != null) for (String amenity : amenities) {
+                if (amenity == null || amenity.isBlank()) continue;
                 var sub = query.subquery(Long.class); var tag = sub.from(Place.class);
                 sub.select(tag.get("placeId")).where(cb.equal(tag.get("placeId"), root.get("placeId")),
                         cb.equal(cb.lower(tag.join("amenities", JoinType.INNER)), amenity.trim().toLowerCase(Locale.ROOT)));

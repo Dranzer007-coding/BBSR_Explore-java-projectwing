@@ -219,8 +219,8 @@ class PlaceApiIntegrationTest {
 
         mvc.perform(get("/api/v1/places").param("keyword", "garden")
                         .param("minBudget", "50").param("maxBudget", "350")
-                        .param("minRating", "4.5").param("mood", "quiet")
-                        .param("amenity", "wifi"))
+                        .param("minRating", "4.5").param("mood", " ", "quiet")
+                        .param("amenity", "", "wifi"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.content.length()").value(1))
                 .andExpect(jsonPath("$.data.content[0].name").value("Quiet Garden Cafe"))
