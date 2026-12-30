@@ -130,8 +130,8 @@ public class PlaceService {
             List<Place> matches = new ArrayList<>(placeRepository.findAll(specification, pageable.getSort()));
             if (maxDistanceKm != null) matches.removeIf(p -> !withinDistance(p, latitude, longitude, maxDistanceKm));
             if (Boolean.TRUE.equals(openNow)) matches.removeIf(p -> !isOpenNow(p));
-            int from = Math.min(page * size, matches.size());
-            int to = Math.min(from + size, matches.size());
+            int from = (int) Math.min((long) page * size, matches.size());
+            int to = (int) Math.min((long) from + size, matches.size());
             result = new PageImpl<>(matches.subList(from, to), pageable, matches.size());
         } else {
             result = placeRepository.findAll(specification, pageable);
@@ -150,6 +150,7 @@ public class PlaceService {
         double dLon = Math.toRadians(place.getLongitude().doubleValue() - longitude.doubleValue());
         double a = Math.sin(dLat / 2) * Math.sin(dLat / 2)
                 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        a = Math.max(0, Math.min(1, a));
         return 6371.0 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)) <= maxDistanceKm.doubleValue();
     }
 

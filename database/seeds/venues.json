@@ -17,11 +17,13 @@
     "Coordinates are WGS84 and intended as venue-centre points; source links are included per record. Confirm each point against the linked OSM feature before production use.",
     "Price tiers are broad planning bands, not guaranteed current prices. Null prices or hours mean not verified; do not render those values as zero or 24/7.",
     "Where a Wikimedia Commons image could not be verified as depicting the exact venue, the image is null rather than an unrelated or misleading substitute.",
-    "Amenity tags are candidate features and need confirmation. Accessibility values are unknown unless explicitly documented; null means unknown, not false."
+    "Amenity tags are candidate features and need confirmation. Accessibility values are unknown unless explicitly documented; null means unknown, not false.",
+    "Mood tags are editorial suggestions based on venue descriptions."
   ],
   "venues": [
     {
       "name": "BOCCA Cafe",
+      "moodTags": ["creative","social"],
       "category": "Cafés and restaurants",
       "description": "Independent café and cultural space serving café food and hosting creative events.",
       "address": "108/B, Janpath Road, Kharabela Nagar, Master Canteen, Bhubaneswar 751001",
@@ -41,6 +43,7 @@
     },
     {
       "name": "Dalma Restaurant",
+      "moodTags": ["casual","family"],
       "category": "Cafés and restaurants",
       "description": "Restaurant serving Odia cuisine and regional dishes.",
       "address": "Jayadev Vihar, Bhubaneswar, Odisha",
@@ -64,6 +67,7 @@
     },
     {
       "name": "KIIT Square Khau Gali",
+      "moodTags": ["lively","casual"],
       "category": "Street food outlets",
       "description": "Street-food vendor cluster around KIIT Square; individual stalls and operating times vary.",
       "address": "KIIT Square, Patia, Bhubaneswar",
@@ -82,6 +86,7 @@
     },
     {
       "name": "Shahid Nagar Evening Food Street",
+      "moodTags": ["lively","casual"],
       "category": "Street food outlets",
       "description": "Evening food-vendor area in Shahid Nagar; stalls are independently operated.",
       "address": "Shahid Nagar, Bhubaneswar",
@@ -100,6 +105,7 @@
     },
     {
       "name": "Ekamra Kanan Botanical Gardens",
+      "moodTags": ["peaceful","outdoors"],
       "category": "Parks and gardens",
       "description": "Botanical garden in Nayapalli with landscaped grounds and plant collections.",
       "address": "Nayapalli, Bhubaneswar, Odisha",
@@ -124,6 +130,7 @@
     },
     {
       "name": "Indira Gandhi Park",
+      "moodTags": ["peaceful","outdoors"],
       "category": "Parks and gardens",
       "description": "Public park and memorial opposite the Odisha Secretariat on Sachivalaya Marg.",
       "address": "Sachivalaya Marg, Unit 2, Bhubaneswar",
@@ -147,6 +154,7 @@
     },
     {
       "name": "Lingaraj Temple",
+      "moodTags": ["spiritual","heritage"],
       "category": "Temples and heritage sites",
       "description": "11th-century Shiva temple and major Kalinga architecture landmark in Old Town.",
       "address": "Old Town, Bhubaneswar, Odisha",
@@ -170,6 +178,7 @@
     },
     {
       "name": "Rajarani Temple",
+      "moodTags": ["heritage","peaceful"],
       "category": "Temples and heritage sites",
       "description": "11th-century sandstone temple and Archaeological Survey of India protected monument.",
       "address": "Tankapani Road area, Bhubaneswar, Odisha",
@@ -193,6 +202,7 @@
     },
     {
       "name": "Udayagiri and Khandagiri Caves",
+      "moodTags": ["heritage","exploring"],
       "category": "Tourist attractions",
       "description": "Ancient rock-cut cave complexes of archaeological and Jain heritage importance.",
       "address": "Khandagiri, Bhubaneswar, Odisha",
@@ -216,6 +226,7 @@
     },
     {
       "name": "Dhauli Shanti Stupa",
+      "moodTags": ["peaceful","heritage"],
       "category": "Tourist attractions",
       "description": "Peace pagoda on Dhauli Hill overlooking the Daya River plains and Ashokan edicts.",
       "address": "Dhauli Hills, Daya River, Bhubaneswar, Odisha",
@@ -239,6 +250,7 @@
     },
     {
       "name": "Harekrushna Mahatab State Library",
+      "moodTags": ["quiet","study"],
       "category": "Study spaces and libraries",
       "description": "Odisha's state library in Bhubaneswar; check reader registration and access rules before visiting.",
       "address": "Unit 4, Sachivalaya Marg, Bhubaneswar, Odisha",
@@ -262,6 +274,7 @@
     },
     {
       "name": "Odisha State Archives Reading Room",
+      "moodTags": ["quiet","study"],
       "category": "Study spaces and libraries",
       "description": "Research and archival reading facility at the Odisha State Archives; access may require advance permission.",
       "address": "Sachivalaya Marg, Unit 4, Bhubaneswar, Odisha",
@@ -285,6 +298,7 @@
     },
     {
       "name": "Ekamra Haat",
+      "moodTags": ["lively","shopping"],
       "category": "Shopping destinations",
       "description": "Craft and handloom market featuring Odisha artisan products and food stalls.",
       "address": "Madhusudan Marg, Ekamra Vihar, Kharavela Nagar, Bhubaneswar",
@@ -308,6 +322,7 @@
     },
     {
       "name": "Esplanade One Mall",
+      "moodTags": ["social","shopping"],
       "category": "Shopping destinations",
       "description": "Shopping and dining mall in Rasulgarh, Bhubaneswar.",
       "address": "Rasulgarh, Bhubaneswar, Odisha",
@@ -331,6 +346,7 @@
     },
     {
       "name": "Pathani Samanta Planetarium",
+      "moodTags": ["educational","family"],
       "category": "Entertainment and recreational venues",
       "description": "Public planetarium presenting astronomy shows and educational programs.",
       "address": "Acharya Vihar, Bhubaneswar, Odisha",
@@ -354,6 +370,7 @@
     },
     {
       "name": "Cinepolis Esplanade",
+      "moodTags": ["social","entertainment"],
       "category": "Entertainment and recreational venues",
       "description": "Multiplex cinema located within Esplanade One; showtimes and ticket prices change by date.",
       "address": "Esplanade One, Rasulgarh, Bhubaneswar, Odisha",
@@ -372,6 +389,7 @@
     },
     {
       "name": "Deras Dam",
+      "moodTags": ["scenic","outdoors"],
       "category": "Lesser-known local attractions",
       "description": "Reservoir and scenic outing spot within the Chandaka forest area; access rules may vary.",
       "address": "Chandaka Elephant Reserve, near Bhubaneswar, Odisha",
@@ -395,6 +413,7 @@
     },
     {
       "name": "Shikhar Chandi Hill",
+      "moodTags": ["scenic","outdoors"],
       "category": "Lesser-known local attractions",
       "description": "Hill and forest-fringe viewpoint in north Bhubaneswar with a hilltop shrine.",
       "address": "Chandrasekharpur/Patia area, Bhubaneswar, Odisha",

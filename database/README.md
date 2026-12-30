@@ -48,7 +48,7 @@ database/
 | `migrations/V1__initial_schema.sql` | Initial versioned Flyway migration |
 | `seed.sql` | Seeds default `ADMIN` and `USER` roles |
 | `seeds/venues.json` | Reviewable source dataset (18 Bhubaneswar venues across 9 categories) |
-| `seeds/01_venues_seed.sql` | Idempotent MySQL seed script for categories, venues, and attributed images |
+| `seeds/01_venues_seed.sql` | Idempotent MySQL seed script for categories, venues, images, and search tags |
 | `test_queries.sql` | Verification queries for table structures, joins, and budget filtering |
 
 ---
@@ -111,7 +111,7 @@ mysql --user=root --password --default-character-set=utf8mb4 --database=bbsr_exp
 mysql --user=root --password --default-character-set=utf8mb4 --database=bbsr_explore < database/seeds/01_venues_seed.sql
 ```
 
-The venue seed is safe to run repeatedly in sequence (`INSERT IGNORE` for categories, `NOT EXISTS` matching `(category_id, place_name)` for places and `place_images`). Do not run multiple copies concurrently.
+The venue seed requires Flyway migrations through V4. It is safe to run repeatedly in sequence. Categories and tags use `INSERT IGNORE`, while places and images use `NOT EXISTS`. Do not run multiple copies concurrently.
 
 ---
 
@@ -137,7 +137,8 @@ The venue seed is safe to run repeatedly in sequence (`INSERT IGNORE` for catego
 - **Coordinates & map links:** OpenStreetMap (© OpenStreetMap contributors, [ODbL](https://www.openstreetmap.org/copyright)). Candidate pins still require confirmation against the linked OSM feature before production directions.
 - **Venue details:** Public sources are recorded per venue in `sources` (including Odisha Tourism where available). Unconfirmed opening hours are `null` / SQL `NULL` (never interpret `NULL` as open 24/7).
 - **Photos:** 14 venues include verified Wikimedia Commons images with author and license attribution persisted in `place_images.caption`; 4 venues have `null` photos where a venue-specific Commons image could not be verified. Preserve attribution when displaying images.
-- **Schema mapping:** Richer metadata (price tiers, amenity tag lists, verification notes, nullable accessibility) stays in `venues.json` because `V1` boolean columns (`FALSE`) cannot distinguish unknown from verified false.
+- **Search tags:** The seed loads candidate amenities from `venues.json` and editorial mood tags based on venue descriptions. Confirm candidate amenities before using them in production.
+- **Schema mapping:** Price tiers, verification notes and nullable accessibility remain in `venues.json` because the original boolean columns cannot distinguish unknown from verified false.
 
 ---
 

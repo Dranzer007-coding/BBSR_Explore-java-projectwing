@@ -257,6 +257,38 @@ class PlaceApiIntegrationTest {
     }
 
     @Test
+    void getPlaces_includesPlacesJustInsideDistanceBoundary() throws Exception {
+        Place p = place(category("Parks"), "Boundary Park", "4.20", true);
+        p.setLatitude(new BigDecimal("20.2961"));
+        p.setLongitude(new BigDecimal("85.83408"));
+        placeRepository.saveAndFlush(p);
+
+        mvc.perform(get("/api/v1/places").param("latitude", "20.2961")
+                        .param("longitude", "85.8245").param("maxDistanceKm", "1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.content[0].name").value("Boundary Park"));
+    }
+
+    @Test
+    void getPlaces_treatsKeywordWildcardsAsLiteralCharacters() throws Exception {
+        Category c = category("Food");
+        place(c, "Cafe 100%", "4.00", true);
+        place(c, "Other Cafe", "4.00", true);
+        mvc.perform(get("/api/v1/places").param("keyword", "%"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.totalElements").value(1))
+                .andExpect(jsonPath("$.data.content[0].name").value("Cafe 100%"));
+    }
+
+    @Test
+    void getPlaces_handlesLargePageWithPostFilters() throws Exception {
+        mvc.perform(get("/api/v1/places").param("page", "2147483647")
+                        .param("size", "50").param("openNow", "true"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.content.length()").value(0));
+    }
+
+    @Test
     void getPlaces_openNowMatchesTodaysHoursAndExcludesClosedPlaces() throws Exception {
         Category c = category("Cafes");
         java.time.ZoneId zone = java.time.ZoneId.of("Asia/Kolkata");

@@ -1,5 +1,5 @@
 -- BBSR-explore development venue seed. Safe to run repeatedly.
--- Requires database/migrations/V1__initial_schema.sql to have been applied.
+-- Requires all Flyway migrations through V4 to have been applied.
 -- Names/categories are the idempotency key because V1 has no place slug/unique key.
 
 INSERT IGNORE INTO categories (category_name, description) VALUES
@@ -13,9 +13,7 @@ INSERT IGNORE INTO categories (category_name, description) VALUES
 ('Entertainment and recreational venues', 'Entertainment and recreational venues in Bhubaneswar'),
 ('Lesser-known local attractions', 'Local nature spots and lesser-known attractions');
 
--- Place attributes supported by the Issue #6/#7 schema are persisted here.
--- Amenity tags and rich field-level provenance remain in venues.json because V1
--- does not define columns for them. Unknown opening hours are stored as SQL NULL.
+-- Unknown opening hours are stored as SQL NULL.
 
 INSERT INTO places (category_id, place_name, description, address, latitude, longitude, min_price, max_price, opening_hours, is_wheelchair_accessible, has_parking, has_restroom)
 SELECT c.category_id, 'BOCCA Cafe', 'Independent café and cultural space serving café food and hosting creative events.', '108/B, Janpath Road, Kharabela Nagar, Master Canteen, Bhubaneswar 751001', 20.2711200, 85.8425100, 250.00, 850.00,
@@ -165,3 +163,173 @@ FROM places p WHERE p.place_name = 'Ekamra Kanan Botanical Gardens' AND NOT EXIS
 INSERT INTO place_images (place_id, image_url, caption, is_primary)
 SELECT p.place_id, 'https://commons.wikimedia.org/wiki/Special:FilePath/Sunset_from_shikhar_chandi,bhubaneswar.jpg?width=1200', 'Sunset from Shikhar Chandi. Photo by Shubh2711, CC BY-SA 3.0: https://creativecommons.org/licenses/by-sa/3.0/', TRUE
 FROM places p WHERE p.place_name = 'Shikhar Chandi Hill' AND NOT EXISTS (SELECT 1 FROM place_images i WHERE i.place_id=p.place_id AND i.image_url='https://commons.wikimedia.org/wiki/Special:FilePath/Sunset_from_shikhar_chandi,bhubaneswar.jpg?width=1200');
+
+-- Amenity tags are candidates from venues.json and require confirmation.
+INSERT IGNORE INTO place_amenities (place_id, amenity_name)
+SELECT p.place_id, tags.tag FROM places p JOIN categories c ON c.category_id = p.category_id
+JOIN (
+SELECT 'BOCCA Cafe' AS place_name, 'Cafés and restaurants' AS category_name, 'seating' AS tag
+UNION ALL
+SELECT 'BOCCA Cafe' AS place_name, 'Cafés and restaurants' AS category_name, 'wifi' AS tag
+UNION ALL
+SELECT 'BOCCA Cafe' AS place_name, 'Cafés and restaurants' AS category_name, 'air_conditioning' AS tag
+UNION ALL
+SELECT 'Dalma Restaurant' AS place_name, 'Cafés and restaurants' AS category_name, 'seating' AS tag
+UNION ALL
+SELECT 'Dalma Restaurant' AS place_name, 'Cafés and restaurants' AS category_name, 'restrooms' AS tag
+UNION ALL
+SELECT 'KIIT Square Khau Gali' AS place_name, 'Street food outlets' AS category_name, 'takeaway' AS tag
+UNION ALL
+SELECT 'KIIT Square Khau Gali' AS place_name, 'Street food outlets' AS category_name, 'street_seating' AS tag
+UNION ALL
+SELECT 'Shahid Nagar Evening Food Street' AS place_name, 'Street food outlets' AS category_name, 'takeaway' AS tag
+UNION ALL
+SELECT 'Shahid Nagar Evening Food Street' AS place_name, 'Street food outlets' AS category_name, 'street_seating' AS tag
+UNION ALL
+SELECT 'Ekamra Kanan Botanical Gardens' AS place_name, 'Parks and gardens' AS category_name, 'walking_paths' AS tag
+UNION ALL
+SELECT 'Ekamra Kanan Botanical Gardens' AS place_name, 'Parks and gardens' AS category_name, 'outdoor_seating' AS tag
+UNION ALL
+SELECT 'Ekamra Kanan Botanical Gardens' AS place_name, 'Parks and gardens' AS category_name, 'parking' AS tag
+UNION ALL
+SELECT 'Indira Gandhi Park' AS place_name, 'Parks and gardens' AS category_name, 'walking_paths' AS tag
+UNION ALL
+SELECT 'Indira Gandhi Park' AS place_name, 'Parks and gardens' AS category_name, 'outdoor_seating' AS tag
+UNION ALL
+SELECT 'Lingaraj Temple' AS place_name, 'Temples and heritage sites' AS category_name, 'viewing_platform' AS tag
+UNION ALL
+SELECT 'Lingaraj Temple' AS place_name, 'Temples and heritage sites' AS category_name, 'shoe_storage' AS tag
+UNION ALL
+SELECT 'Rajarani Temple' AS place_name, 'Temples and heritage sites' AS category_name, 'gardens' AS tag
+UNION ALL
+SELECT 'Rajarani Temple' AS place_name, 'Temples and heritage sites' AS category_name, 'parking' AS tag
+UNION ALL
+SELECT 'Udayagiri and Khandagiri Caves' AS place_name, 'Tourist attractions' AS category_name, 'walking_paths' AS tag
+UNION ALL
+SELECT 'Udayagiri and Khandagiri Caves' AS place_name, 'Tourist attractions' AS category_name, 'parking' AS tag
+UNION ALL
+SELECT 'Dhauli Shanti Stupa' AS place_name, 'Tourist attractions' AS category_name, 'viewpoint' AS tag
+UNION ALL
+SELECT 'Dhauli Shanti Stupa' AS place_name, 'Tourist attractions' AS category_name, 'parking' AS tag
+UNION ALL
+SELECT 'Dhauli Shanti Stupa' AS place_name, 'Tourist attractions' AS category_name, 'restrooms' AS tag
+UNION ALL
+SELECT 'Harekrushna Mahatab State Library' AS place_name, 'Study spaces and libraries' AS category_name, 'reading_room' AS tag
+UNION ALL
+SELECT 'Harekrushna Mahatab State Library' AS place_name, 'Study spaces and libraries' AS category_name, 'study_desks' AS tag
+UNION ALL
+SELECT 'Odisha State Archives Reading Room' AS place_name, 'Study spaces and libraries' AS category_name, 'reading_room' AS tag
+UNION ALL
+SELECT 'Odisha State Archives Reading Room' AS place_name, 'Study spaces and libraries' AS category_name, 'research_collection' AS tag
+UNION ALL
+SELECT 'Ekamra Haat' AS place_name, 'Shopping destinations' AS category_name, 'food_stalls' AS tag
+UNION ALL
+SELECT 'Ekamra Haat' AS place_name, 'Shopping destinations' AS category_name, 'restrooms' AS tag
+UNION ALL
+SELECT 'Ekamra Haat' AS place_name, 'Shopping destinations' AS category_name, 'parking' AS tag
+UNION ALL
+SELECT 'Esplanade One Mall' AS place_name, 'Shopping destinations' AS category_name, 'parking' AS tag
+UNION ALL
+SELECT 'Esplanade One Mall' AS place_name, 'Shopping destinations' AS category_name, 'restrooms' AS tag
+UNION ALL
+SELECT 'Esplanade One Mall' AS place_name, 'Shopping destinations' AS category_name, 'food_court' AS tag
+UNION ALL
+SELECT 'Esplanade One Mall' AS place_name, 'Shopping destinations' AS category_name, 'air_conditioning' AS tag
+UNION ALL
+SELECT 'Pathani Samanta Planetarium' AS place_name, 'Entertainment and recreational venues' AS category_name, 'seating' AS tag
+UNION ALL
+SELECT 'Pathani Samanta Planetarium' AS place_name, 'Entertainment and recreational venues' AS category_name, 'parking' AS tag
+UNION ALL
+SELECT 'Cinepolis Esplanade' AS place_name, 'Entertainment and recreational venues' AS category_name, 'seating' AS tag
+UNION ALL
+SELECT 'Cinepolis Esplanade' AS place_name, 'Entertainment and recreational venues' AS category_name, 'air_conditioning' AS tag
+UNION ALL
+SELECT 'Cinepolis Esplanade' AS place_name, 'Entertainment and recreational venues' AS category_name, 'parking' AS tag
+UNION ALL
+SELECT 'Cinepolis Esplanade' AS place_name, 'Entertainment and recreational venues' AS category_name, 'restrooms' AS tag
+UNION ALL
+SELECT 'Deras Dam' AS place_name, 'Lesser-known local attractions' AS category_name, 'viewpoint' AS tag
+UNION ALL
+SELECT 'Deras Dam' AS place_name, 'Lesser-known local attractions' AS category_name, 'parking' AS tag
+UNION ALL
+SELECT 'Shikhar Chandi Hill' AS place_name, 'Lesser-known local attractions' AS category_name, 'walking_trail' AS tag
+UNION ALL
+SELECT 'Shikhar Chandi Hill' AS place_name, 'Lesser-known local attractions' AS category_name, 'viewpoint' AS tag
+) tags ON tags.place_name = p.place_name AND tags.category_name = c.category_name;
+
+-- Mood tags are editorial suggestions based on the venue descriptions.
+INSERT IGNORE INTO place_mood_tags (place_id, mood_tag)
+SELECT p.place_id, tags.tag FROM places p JOIN categories c ON c.category_id = p.category_id
+JOIN (
+SELECT 'BOCCA Cafe' AS place_name, 'Cafés and restaurants' AS category_name, 'creative' AS tag
+UNION ALL
+SELECT 'BOCCA Cafe' AS place_name, 'Cafés and restaurants' AS category_name, 'social' AS tag
+UNION ALL
+SELECT 'Dalma Restaurant' AS place_name, 'Cafés and restaurants' AS category_name, 'casual' AS tag
+UNION ALL
+SELECT 'Dalma Restaurant' AS place_name, 'Cafés and restaurants' AS category_name, 'family' AS tag
+UNION ALL
+SELECT 'KIIT Square Khau Gali' AS place_name, 'Street food outlets' AS category_name, 'lively' AS tag
+UNION ALL
+SELECT 'KIIT Square Khau Gali' AS place_name, 'Street food outlets' AS category_name, 'casual' AS tag
+UNION ALL
+SELECT 'Shahid Nagar Evening Food Street' AS place_name, 'Street food outlets' AS category_name, 'lively' AS tag
+UNION ALL
+SELECT 'Shahid Nagar Evening Food Street' AS place_name, 'Street food outlets' AS category_name, 'casual' AS tag
+UNION ALL
+SELECT 'Ekamra Kanan Botanical Gardens' AS place_name, 'Parks and gardens' AS category_name, 'peaceful' AS tag
+UNION ALL
+SELECT 'Ekamra Kanan Botanical Gardens' AS place_name, 'Parks and gardens' AS category_name, 'outdoors' AS tag
+UNION ALL
+SELECT 'Indira Gandhi Park' AS place_name, 'Parks and gardens' AS category_name, 'peaceful' AS tag
+UNION ALL
+SELECT 'Indira Gandhi Park' AS place_name, 'Parks and gardens' AS category_name, 'outdoors' AS tag
+UNION ALL
+SELECT 'Lingaraj Temple' AS place_name, 'Temples and heritage sites' AS category_name, 'spiritual' AS tag
+UNION ALL
+SELECT 'Lingaraj Temple' AS place_name, 'Temples and heritage sites' AS category_name, 'heritage' AS tag
+UNION ALL
+SELECT 'Rajarani Temple' AS place_name, 'Temples and heritage sites' AS category_name, 'heritage' AS tag
+UNION ALL
+SELECT 'Rajarani Temple' AS place_name, 'Temples and heritage sites' AS category_name, 'peaceful' AS tag
+UNION ALL
+SELECT 'Udayagiri and Khandagiri Caves' AS place_name, 'Tourist attractions' AS category_name, 'heritage' AS tag
+UNION ALL
+SELECT 'Udayagiri and Khandagiri Caves' AS place_name, 'Tourist attractions' AS category_name, 'exploring' AS tag
+UNION ALL
+SELECT 'Dhauli Shanti Stupa' AS place_name, 'Tourist attractions' AS category_name, 'peaceful' AS tag
+UNION ALL
+SELECT 'Dhauli Shanti Stupa' AS place_name, 'Tourist attractions' AS category_name, 'heritage' AS tag
+UNION ALL
+SELECT 'Harekrushna Mahatab State Library' AS place_name, 'Study spaces and libraries' AS category_name, 'quiet' AS tag
+UNION ALL
+SELECT 'Harekrushna Mahatab State Library' AS place_name, 'Study spaces and libraries' AS category_name, 'study' AS tag
+UNION ALL
+SELECT 'Odisha State Archives Reading Room' AS place_name, 'Study spaces and libraries' AS category_name, 'quiet' AS tag
+UNION ALL
+SELECT 'Odisha State Archives Reading Room' AS place_name, 'Study spaces and libraries' AS category_name, 'study' AS tag
+UNION ALL
+SELECT 'Ekamra Haat' AS place_name, 'Shopping destinations' AS category_name, 'lively' AS tag
+UNION ALL
+SELECT 'Ekamra Haat' AS place_name, 'Shopping destinations' AS category_name, 'shopping' AS tag
+UNION ALL
+SELECT 'Esplanade One Mall' AS place_name, 'Shopping destinations' AS category_name, 'social' AS tag
+UNION ALL
+SELECT 'Esplanade One Mall' AS place_name, 'Shopping destinations' AS category_name, 'shopping' AS tag
+UNION ALL
+SELECT 'Pathani Samanta Planetarium' AS place_name, 'Entertainment and recreational venues' AS category_name, 'educational' AS tag
+UNION ALL
+SELECT 'Pathani Samanta Planetarium' AS place_name, 'Entertainment and recreational venues' AS category_name, 'family' AS tag
+UNION ALL
+SELECT 'Cinepolis Esplanade' AS place_name, 'Entertainment and recreational venues' AS category_name, 'social' AS tag
+UNION ALL
+SELECT 'Cinepolis Esplanade' AS place_name, 'Entertainment and recreational venues' AS category_name, 'entertainment' AS tag
+UNION ALL
+SELECT 'Deras Dam' AS place_name, 'Lesser-known local attractions' AS category_name, 'scenic' AS tag
+UNION ALL
+SELECT 'Deras Dam' AS place_name, 'Lesser-known local attractions' AS category_name, 'outdoors' AS tag
+UNION ALL
+SELECT 'Shikhar Chandi Hill' AS place_name, 'Lesser-known local attractions' AS category_name, 'scenic' AS tag
+UNION ALL
+SELECT 'Shikhar Chandi Hill' AS place_name, 'Lesser-known local attractions' AS category_name, 'outdoors' AS tag
+) tags ON tags.place_name = p.place_name AND tags.category_name = c.category_name;
